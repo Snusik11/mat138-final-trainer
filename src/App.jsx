@@ -73,8 +73,41 @@ export default function App() {
 
   const activeTaskNum = activeView.startsWith('task-') ? Number(activeView.slice(5)) : null;
 
+  const isLocal = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+  const handleExportToPages = () => {
+    const keys = [
+      'mat138_final_theme',
+      'mat138_final_solved_ids',
+      'mat138_final_task_statuses',
+      'mat138_final_exam_history',
+      'mat138_final_drill_wrong',
+    ];
+    const payload = {};
+    keys.forEach((k) => {
+      const v = localStorage.getItem(k);
+      if (v !== null) payload[k] = v;
+    });
+    const bytes = new TextEncoder().encode(JSON.stringify(payload));
+    const b64 = btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    window.open(`https://snusik11.github.io/mat138-final-trainer/#import=${b64}`, '_blank', 'noopener,noreferrer');
+  };
+
   return (
     <div className="app-shell">
+      {isLocal && (
+        <button
+          type="button"
+          onClick={handleExportToPages}
+          style={{
+            position: 'fixed', right: 16, bottom: 16, zIndex: 9999,
+            padding: '10px 14px', borderRadius: 12, border: '1px solid rgba(255,255,255,0.2)',
+            background: '#2563eb', color: '#fff', fontWeight: 700, fontSize: 13,
+            cursor: 'pointer', boxShadow: '0 8px 24px rgba(0,0,0,0.35)',
+          }}
+        >
+          ↗ Перенести прогресс на GitHub Pages
+        </button>
+      )}
       <button
         type="button"
         className="mobile-menu-btn"
